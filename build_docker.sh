@@ -18,7 +18,7 @@ clean_up_docker
 
 
 # Get personal access token that is saved in git-credentials
-PAT=$(awk -F '[:@]' '{print $3}' ~/.git-credentials)
+PAT=$(awk -F '[:@]' '$2=="//jlarrieux" {print $3; exit}' ~/.git-credentials)
 export PAT
 
 # Build the Docker image
