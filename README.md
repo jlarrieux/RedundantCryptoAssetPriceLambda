@@ -17,7 +17,8 @@ consumer.
 
 ## Local verification
 
-Install `requirements.txt` in the project environment, then run:
+Install `requirements.txt` for the service and `requirements-test.txt` for
+tests, then run:
 
 ```bash
 pytest -q

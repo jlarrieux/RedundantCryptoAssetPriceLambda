@@ -1,6 +1,6 @@
 # PriceService — Project Status
 
-**Last updated:** 2026-11-05 (chg_priceservice_009 — the stale `/transform-asset` endpoint and `transformer.py` are removed; deployed v1.0.13, Nomad job version 43, live-verified; see Completed stage)
+**Last updated:** 2026-12-12 (chg_priceservice_010 — server2 test-runner admission; see Completed stage)
 **Anchor:** main @ d88a099 (code change b72c97e, release d88a099) (v1.0.13, deployed and live-verified by 2026-11-05 16:40 CST, Nomad job version 43, 12/12 allocations running)
 **Status:** active
 
@@ -14,6 +14,7 @@
 | Current deployment | v1.0.13, digest `sha256:4eee7639928b408012e95bd75893da78f4ac8f5a7f5e900e7cd8b0a9a5598c68` |
 | Latest change | `GET /transform-asset` and the hand-copied `transformer.py` mapping (24 of 57 keys drifted from PricePopulator's, two stale) are removed; the path now answers like any unknown path (404). Specified by the new `price-service-api-surface` capability. Akasha 6aea987a. |
 | Verification | 33 passed twice (random order and `-p no:randomly`), matching the baseline; three Overlord mutants (re-adding the route, `/metrics` 500, `/` 204) each fail the named route test; `price_app.py` inside the running allocation equals the reviewed file (`2122f768…`), `transformer.py` absent, `APP_VERSION` 1.0.13; on all 12 instances `/transform-asset?asset=BTC` and `/nope` returned an identical 404 and `/price/weth` still carried `observed_at`. |
+| Tests | Pending the Overlord: never run locally for this change. Test dependencies are isolated in `requirements-test.txt`; runtime requirements no longer install pytest. |
 | Top risk | A caller the audit could not see (Nomad job files outside the repos, non-family repos, Elasticsearch access logs, requests older than the roughly 42-day metric retention) would now receive 404. Detect it in the Uvicorn access log; rollback is reverting `b72c97e` and redeploying. A hash written before PricePopulator v1.0.18 still lacks `observed_at` until its next 4-minute write; consumers must treat a missing key as unavailable. |
 
 ## What this project is
@@ -25,6 +26,8 @@ CoinGecko-delisted assets"](http://192.168.1.252:8686/api/items/6a95acef868bdef6
 in the Cryptofund20x project.
 
 ## Completed stage
+
+**Server2 test-runner admission (2026-12-12, `chg_priceservice_010`, Talit hotfix; Akasha `6b11b33bde12668cdcff3a7d`).** Pinned Cryptofund20xShared to `237fd966852ae36a2aec2ba2b231d4357ebb0ca5`, matching the running image's library 1.1.64. Future image builds therefore switch from a floating Shared dependency to that fixed commit; this does not advance the service to current Shared 1.1.79. Removed pytest from runtime `requirements.txt` and added pytest 9.2.0 plus pytest-asyncio 1.3.0 in `requirements-test.txt`, with pytest's asyncio settings and plugin exclusion for runner compatibility. Added a hermetic root AWS test environment. Tests were not run here; result is pending the Overlord. A later task, `6b1d38a4faf6b7464a55ea75`, converges the services on one Shared version.
 
 **Stale transform copy and endpoint removed (2026-11-05, `chg_priceservice_009`, Full Talaria with a director, gpt-6-luna for all roles, merged 2026-11-05T22:27Z (2026-11-05 16:27 CST); change commit `b72c97e`, release `d88a099`, deployed v1.0.13, Nomad job version 43).** Akasha `6aea987a369f9e8777464dff`. PriceService's `transformer.py` was a hand copy of PricePopulator's mapping, reachable only through `GET /transform-asset`; the price endpoints never called it. The Overlord's read-only audit found no request for the endpoint in the roughly 42 days of metric history (zero `transform-asset` series under any job; the job's own series are `price_single` and `price_multiple`), no Grafana dashboard or alert reference, and no caller in nine family repos, so the route, its import and metrics, and the module were removed rather than realigned (aligning would keep a second copy of a mapping PricePopulator owns). The audit did not cover Nomad job files outside the repos, non-family repos or Elasticsearch access logs. The removed path now returns the same 404 status, content type and body as any unregistered path; `/`, `/price/<asset>`, `/prices` and `/metrics` are unchanged. Tests in `tests/test_price_service_logging.py` go through the real Quart app; the new main spec is `openspec/specs/price-service-api-surface/spec.md` and the README lists the remaining routes.
 

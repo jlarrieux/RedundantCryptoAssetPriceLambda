@@ -1,11 +1,10 @@
 prometheus_client~=0.21.1
 Quart~=0.19.6
-pytest~=8.3.3
 uvicorn~=0.30.6
 botocore~=1.36.1
 aioboto3==13.4.0
 aiobotocore[boto3]==2.18.0
-git+https://github.com/cryptofund2022/Cryptofund20xShared.git#egg=cryptofund20xshared
+git+https://github.com/cryptofund2022/Cryptofund20xShared.git@237fd966852ae36a2aec2ba2b231d4357ebb0ca5#egg=cryptofund20xshared
 redis~=5.2.0
 aioredis~=2.0.1
 APScheduler~=3.10.4
